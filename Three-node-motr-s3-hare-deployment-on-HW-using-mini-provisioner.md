@@ -112,10 +112,10 @@ echo $ENCPW
 CLUSTERID=`conf yaml:///opt/seagate/cortx/s3/s3backgrounddelete/s3_cluster.yaml get 'cluster_config>cluster_id'|cut -d '"' -f 2`
 echo $CLUSTERID
 
-PBIP=`ip addr show eth1|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
+PBIP=`ip addr show enp175s0f0|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
 echo $PBIP
 
-PRIP=`ip addr show eth3|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
+PRIP=`ip addr show enp175s0f1|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
 echo $PRIP
 
 conf json:///root/provisioner_cluster.json set "cluster>cluster_id=$CLUSTERID"
