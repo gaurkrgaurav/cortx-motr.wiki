@@ -83,21 +83,24 @@ conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>machine_id=$MA
 HOSTNAME=`hostname`
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>hostname=$HOSTNAME"
 
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>node_type=VM"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>node_type=HW"
 
 #EDIT HERE
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>storage>metadata_devices[0]=/dev/sdb"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>storage>metadata_devices[0]=/dev/mapper/mpatha""
 
 #EDIT HERE
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>storage>data_devices[0]=/dev/sdc"
-#conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>storage>data_devices[1]=/dev/sdd"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>storage>data_devices[0]=/dev/mapper/mpathb"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>storage>data_devices[1]=/dev/mapper/mpathc"
+#conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>storage>data_devices[2]=/dev/mapper/mpathd"
+#conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>storage>data_devices[3]=/dev/mapper/mpathe"
+
 #EDIT HERE
 
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>public_interfaces[0]=eth1"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>public_interfaces[1]=eth2"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>private_interfaces[0]=eth3"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>private_interfaces[1]=eth4"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>interface_type=tcp"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>public_interfaces[0]=enp175s0f0"
+#conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>public_interfaces[1]=enp216s0f0"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>private_interfaces[0]=enp175s0f1"
+#conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>private_interfaces[1]=enp216s0f1"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>interface_type=o2ib"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>transport_type=lnet"
 
 GENERATEDKEY=`s3cipher generate_key --const_key openldap`
