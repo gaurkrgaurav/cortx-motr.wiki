@@ -35,8 +35,9 @@ yum install -y consul --nogpgcheck
 yum install -y cortx-motr --nogpgcheck
 yum install -y cortx-hare --nogpgcheck
 yum install -y cortx-py-utils --nogpgcheck
-yum localinstall -y https://bintray.com/rabbitmq-erlang/rpm/download_file?file_path=erlang%2F23%2Fel%2F7%2Fx86_64%2Ferlang-23.1.5-1.el7.x86_64.rpm
-curl -s https://packagecloud.io/install/repositories/rabbitmq/rabbitmq-server/script.rpm.sh | sudo bash
+##yum localinstall -y https://bintray.com/rabbitmq-erlang/rpm/download_file?file_path=erlang%2F23%2Fel%2F7%2Fx86_64%2Ferlang-23.1.5-1.el7.x86_64.rpm
+##curl -s https://packagecloud.io/install/repositories/rabbitmq/rabbitmq-server/script.rpm.sh | sudo bash
+Try to install rabbitmq directly.
 yum install -y rabbitmq-server
 yum install -y haproxy --nogpgcheck
 yum install -y openldap-servers openldap-clients
