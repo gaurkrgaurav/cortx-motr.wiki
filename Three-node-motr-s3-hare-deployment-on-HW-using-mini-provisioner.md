@@ -150,25 +150,27 @@ conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>hostname=$HOST
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>node_type=VM"
 
 #EDIT HERE
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>storage>metadata_devices[0]=/dev/sdb"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>storage>metadata_devices[0]=/dev/mapper/mpathy"
 
 #EDIT HERE
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>storage>data_devices[0]=/dev/sdc"
-#conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>storage>data_devices[1]=/dev/sdd"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>storage>data_devices[0]=/dev/mapper/mpathr"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>storage>data_devices[1]=/dev/mapper/mpathq"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>storage>data_devices[2]=/dev/mapper/mpathz"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>storage>data_devices[1]=/dev/mapper/mpaths"
 #EDIT HERE
 
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>public_interfaces[0]=eth1"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>public_interfaces[1]=eth2"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>private_interfaces[0]=eth3"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>private_interfaces[1]=eth4"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>interface_type=tcp"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>public_interfaces[0]=enp175s0f0"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>public_interfaces[1]=enp216s0f0"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>private_interfaces[0]=enp175s0f1"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>private_interfaces[1]=enp216s0f1"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>interface_type=o2ib"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>transport_type=lnet"
 
 
-PBIP=`ssh -o "StrictHostKeyChecking=no" $VM2_FQDN ip addr show eth1|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
+PBIP=`ssh -o "StrictHostKeyChecking=no" $VM2_FQDN ip addr show enp175s0f0|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
 echo $PBIP
 
-PRIP=`ssh -o "StrictHostKeyChecking=no" $VM2_FQDN ip addr show eth3|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
+PRIP=`ssh -o "StrictHostKeyChecking=no" $VM2_FQDN ip addr show enp175s0f1|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
 echo $PRIP
 
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>public_ip=\$PBIP"
@@ -191,28 +193,28 @@ conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>machine_id=$MA
 HOSTNAME=`ssh -o "StrictHostKeyChecking=no" $VM3_FQDN 'hostname'`
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>hostname=$HOSTNAME"
 
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>node_type=VM"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>node_type=HW"
 
 #EDIT HERE
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>storage>metadata_devices[0]=/dev/sdb"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>storage>metadata_devices[0]=/dev/mapper/mpathy"
 
 #EDIT HERE
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>storage>data_devices[0]=/dev/sdc"
-#conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>storage>data_devices[1]=/dev/sdd"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>storage>data_devices[0]=/dev/mapper/mpatha"
+#conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>storage>data_devices[1]=/dev/mapper/mpathb"
 #EDIT HERE
 
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>public_interfaces[0]=eth1"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>public_interfaces[1]=eth2"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>private_interfaces[0]=eth3"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>private_interfaces[1]=eth4"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>interface_type=tcp"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>public_interfaces[0]=enp175s0f0"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>public_interfaces[1]=enp216s0f0"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>private_interfaces[0]=enp175s0f1"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>private_interfaces[1]=enp216s0f1"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>interface_type=o2ib"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>transport_type=lnet"
 
 
-PBIP=`ssh -o "StrictHostKeyChecking=no" $VM3_FQDN ip addr show eth1|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
+PBIP=`ssh -o "StrictHostKeyChecking=no" $VM3_FQDN ip addr show enp175s0f0|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
 echo $PBIP
 
-PRIP=`ssh -o "StrictHostKeyChecking=no" $VM3_FQDN ip addr show eth3|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
+PRIP=`ssh -o "StrictHostKeyChecking=no" $VM3_FQDN ip addr show enp175s0f1|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
 echo $PRIP
 
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>public_ip=$PBIP"
