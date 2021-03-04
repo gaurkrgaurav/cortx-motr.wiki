@@ -46,6 +46,25 @@ yum install -y cortx-s3iamcli --nogpgcheck
 yum install -y gcc
 yum install -y python3-devel
 ```
+# Apply Network related changes
+```
+ethtool -s enp175s0f0 speed 50000 duplex full autoneg off
+ethtool enp175s0f0  | grep Speed
+ethtool -s enp175s0f1 speed 50000 duplex full autoneg off
+ethtool enp175s0f1  | grep Speed
+ifdown enp216s0f0; ifdown enp216s0f1
+
+wget https://raw.githubusercontent.com/Mellanox/gpu_direct_rdma_access/master/arp_announce_conf.sh
+sh arp_announce_conf.sh
+sysctl -w net.ipv4.conf.all.rp_filter=0
+sysctl -w net.ipv4.conf.enp175s0f0.rp_filter=0
+sysctl -w net.ipv4.conf.enp175s0f1.rp_filter=0
+sysctl -w net.ipv4.conf.enp216s0f0.rp_filter=0
+sysctl -w net.ipv4.conf.enp216s0f1.rp_filter=0
+ip neigh flush all
+systemctl restart lnet
+lctl list_nids
+```
 # Install py modules on all nodes
 ```
 pip3 install aiohttp==3.6.1
@@ -334,6 +353,116 @@ go get github.com/igneous-systems/s3bench
 acc_id=$(cat ~/.aws/credentials | grep aws_access_key_id | cut -d= -f2)
 acc_key=$(cat ~/.aws/credentials | grep aws_secret_access_key | cut -d= -f2)
 /root/go/bin/s3bench -accessKey $acc_id -accessSecret $acc_key -bucket test -endpoint http://s3.seagate.com -numClients 10 -numSamples 10 -objectNamePrefix=s3workload -objectSize 1024 -verbose
+```
+# CDF: Cluster file example
+```
+# Cluster Description File (CDF).
+# See `cfgen --help-schema` for the format description.
+nodes:
+-  hostname: sm6-r4.pun.seagate.com # [user@]hostname
+   data_iface: enp175s0f1     # name of data network interface
+   data_iface_type: o2ib   # LNet type of network interface (optional);
+                           # supported values: "tcp" (default), "tcp"
+   m0_servers:
+     - runs_confd: true
+       io_disks:
+         data: []
+     - io_disks:
+        meta_data: /dev/vg_srvnode-1_md1/lv_raw_md1
+        data:
+        - /dev/mapper/mpathe
+        - /dev/mapper/mpathd
+        - /dev/mapper/mpathp
+        - /dev/mapper/mpathc
+        - /dev/mapper/mpatho
+        - /dev/mapper/mpathh
+        - /dev/mapper/mpathg
+        #- /dev/mapper/mpathf
+     - io_disks:
+        meta_data: /dev/vg_srvnode-1_md2/lv_raw_md2
+        data:
+        - /dev/mapper/mpathb
+        - /dev/mapper/mpathn
+        - /dev/mapper/mpatha
+        - /dev/mapper/mpathm
+        - /dev/mapper/mpathl
+        - /dev/mapper/mpathk
+        - /dev/mapper/mpathj
+        #- /dev/mapper/mpathi
+   m0_clients:
+      s3: 21           # number of S3 servers to start
+      other: 8        # max quantity of other Mero clients this node may have
+- hostname: sm20-r5.pun.seagate.com
+  data_iface: enp175s0f1
+  data_iface_type: o2ib
+  m0_servers:
+    - runs_confd: true
+      io_disks:
+        data: []
+    - io_disks:
+        meta_data: /dev/vg_srvnode-2_md1/lv_raw_md1
+        data:
+        - /dev/mapper/mpathr
+        - /dev/mapper/mpathy
+        - /dev/mapper/mpathx
+        - /dev/mapper/mpathw
+        - /dev/mapper/mpathv
+        - /dev/mapper/mpathu
+        - /dev/mapper/mpatht
+        #- /dev/mapper/mpaths
+    - io_disks:
+        meta_data: /dev/vg_srvnode-2_md2/lv_raw_md2
+        data:
+        #- /dev/mapper/mpathq
+        - /dev/mapper/mpathz
+        - /dev/mapper/mpathaf
+        - /dev/mapper/mpathae
+        - /dev/mapper/mpathad
+        - /dev/mapper/mpathac
+        - /dev/mapper/mpathab
+        - /dev/mapper/mpathaa
+  m0_clients:
+      s3: 21          # number of S3 servers to start
+      other: 8
+- hostname: sm13-r5.pun.seagate.com # [user@]hostname
+  data_iface: enp175s0f1     # name of data network interface
+  data_iface_type: o2ib   # LNet type of network interface (optional);
+                          # supported values: "tcp" (default), "tcp"
+  m0_servers:
+    - runs_confd: true
+      io_disks:
+        data: []
+    - io_disks:
+        meta_data: /dev/vg_srvnode-3_md1/lv_raw_md1
+        data:
+        - /dev/mapper/mpathe
+        - /dev/mapper/mpathd
+        - /dev/mapper/mpathp
+        - /dev/mapper/mpathc
+        - /dev/mapper/mpatho
+        - /dev/mapper/mpathh
+        - /dev/mapper/mpathg
+       # - /dev/mapper/mpathf
+    - io_disks:
+        meta_data: /dev/vg_srvnode-3_md2/lv_raw_md2
+        data:
+        - /dev/mapper/mpathb
+        - /dev/mapper/mpathn
+        - /dev/mapper/mpatha
+        - /dev/mapper/mpathm
+        - /dev/mapper/mpathl
+        - /dev/mapper/mpathk
+        - /dev/mapper/mpathj
+       # - /dev/mapper/mpathi
+  m0_clients:
+      s3: 21          # number of S3 servers to start
+      other: 8        # max quantity of other Mero clients this node may have
+pools:
+ - name: the pool
+   type: sns
+   data_units: 4
+   parity_units: 2
+   # allowed_failures: { site: 0, rack: 0, encl: 0, ctrl: 0, disk: 0 }
 ```
 
 # Reference
