@@ -322,6 +322,7 @@ conf yaml:///var/lib/hare/cluster.yaml get "nodes[2]>m0_servers[1]>io_disks>meta
 # Bootstrap cluster
 ```
 # change if require: /var/lib/hare/cluster.yaml
+Add Second pair of data disk list for all nodes. Refer Cluster file example.
 hctl bootstrap --mkfs /var/lib/hare/cluster.yaml
 hctl status
 ```
