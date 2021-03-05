@@ -290,7 +290,7 @@ cat /etc/hosts
 ```
 # Run mini provisioner hare on all three node 
 ```
-/opt/seagate/cortx/hare/bin/hare_setup post_install
+/opt/seagate/cortx/hare/bin/hare_setup post_install --config 'json:///root/provisioner_cluster.json'
 /opt/seagate/cortx/hare/bin/hare_setup config --config json:///root/provisioner_cluster.json --file '/var/lib/hare/cluster.yaml'
 ```
 # Fix metadata hardcode device name in /var/lib/hare/cluster.yaml for primary node only
