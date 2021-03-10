@@ -29,37 +29,37 @@ ssh-keygen -q -t rsa -N '' -f ~/.ssh/id_rsa <<<y 2>&1 >/dev/null
 ssh-copy-id -o "StrictHostKeyChecking=no" $VM1_FQDN
 ssh-copy-id -o "StrictHostKeyChecking=no" $VM2_FQDN
 ```
-#Create volumes in 5u84
+# Create volumes in 5u84
 ```
- Refer https://github.com/Seagate/cortx-prvsnr/wiki/Seagate-Gallium-Storage-Controller-Configuration
- Download controller-cli.sh, provisioner.sh, xml.sh from https://github.com/Seagate/cortx-prvsnr/blob/pre-cortx-1.0/srv/components/controller/files/scripts/
+#Refer https://github.com/Seagate/cortx-prvsnr/wiki/Seagate-Gallium-Storage-Controller-Configuration
+#Download controller-cli.sh, provisioner.sh, xml.sh from https://github.com/Seagate/cortx-prvsnr/blob/pre-cortx-1.0/srv/components/controller/files/scripts/
  wget https://github.com/Seagate/cortx-prvsnr/blob/pre-cortx-1.0/srv/components/controller/files/scripts/controller-cli.sh
 
-Check whether 5u84 ip's 10.0.0.2 or 10.0.0.3 are reachable or not
-If it's not working then check status of scsi-network-relay
+#Check whether 5u84 ip's 10.0.0.2 or 10.0.0.3 are reachable or not
+#If it's not working then check status of scsi-network-relay
  systemctl status scsi-network-relay
  systemctl start scsi-network-relay
-To see the current volumes setup in the 5u84
+#To see the current volumes setup in the 5u84
  ./controller-cli.sh host -h 10.0.0.2 -u manage -p '!Manage20' prov -s
 OR
  ssh -l manage 10.0.0.2
  show-volumes
 
-Then cleanup old volumes and create them as per LR R2 requirement,
+#Then cleanup old volumes and create them as per LR R2 requirement,
  ./controller-cli.sh host -h 10.0.0.2 -u manage -p '!Manage20' prov -c -a
 ```
 # Setup Multipath
 ```
  yum install device-mapper-multipath
 
-Update /etc/multipath.conf
-refer Multipath configuration provided at the end of this document.
+#Update /etc/multipath.conf
+#refer Multipath configuration provided at the end of this document.
  systemctl start multipathd.service
 
-Validate with "multipath -ll" and "multipath -ll|grep mpath|sort"
+#Validate with "multipath -ll" and "multipath -ll|grep mpath|sort"
 
-Define two IO disk pool for data and meta data using "multipath -ll | grep mpath"
-It will give you all drive with pool IDs like below:
+#Define two IO disk pool for data and meta data using "multipath -ll | grep mpath"
+#It will give you all drive with pool IDs like below:
  mpathn (3600c0ff00050f0 cdc4120b6002000000) dm-19 SEAGATE ,5565
  mpatha (3600c0ff00050f0 ebb3120b6001000000) dm-6 SEAGATE ,5565
 
