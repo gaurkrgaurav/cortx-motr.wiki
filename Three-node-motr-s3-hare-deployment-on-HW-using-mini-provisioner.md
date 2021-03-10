@@ -163,25 +163,6 @@ yum install -y cortx-s3iamcli --nogpgcheck
 yum install -y gcc
 yum install -y python3-devel
 ```
-# Apply Network related changes
-```
-ethtool -s enp175s0f0 speed 50000 duplex full autoneg off
-ethtool enp175s0f0  | grep Speed
-ethtool -s enp175s0f1 speed 50000 duplex full autoneg off
-ethtool enp175s0f1  | grep Speed
-ifdown enp216s0f0; ifdown enp216s0f1
-
-wget https://raw.githubusercontent.com/Mellanox/gpu_direct_rdma_access/master/arp_announce_conf.sh
-sh arp_announce_conf.sh
-sysctl -w net.ipv4.conf.all.rp_filter=0
-sysctl -w net.ipv4.conf.enp175s0f0.rp_filter=0
-sysctl -w net.ipv4.conf.enp175s0f1.rp_filter=0
-sysctl -w net.ipv4.conf.enp216s0f0.rp_filter=0
-sysctl -w net.ipv4.conf.enp216s0f1.rp_filter=0
-ip neigh flush all
-systemctl restart lnet
-lctl list_nids
-```
 # Install py modules on all nodes
 ```
 pip3 install aiohttp==3.6.1
