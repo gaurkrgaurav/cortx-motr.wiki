@@ -90,6 +90,48 @@ Pool 2:
 
 NOTE: Please check the lvm requirement with Dev.
 ```
+
+# Add repo on all node
+```
+REPO_URL=http://cortx-storage.colo.seagate.com/releases/cortx/github/integration-custom-ci/centos-7.8.2003/custom-build-784
+yum-config-manager --add-repo=$REPO_URL/cortx_iso/
+yum-config-manager --add-repo=$REPO_URL/3rd_party/
+yum-config-manager --add-repo=$REPO_URL/3rd_party/lustre/custom/tcp/
+```
+# Install RPM on all node
+```
+yum install -y consul --nogpgcheck
+yum install -y cortx-motr --nogpgcheck
+yum install -y cortx-hare --nogpgcheck
+yum install -y cortx-py-utils --nogpgcheck
+yum install -y rabbitmq-server --nogpgcheck
+yum install -y haproxy --nogpgcheck
+yum install -y openldap-servers openldap-clients
+yum install -y cortx-s3server --nogpgcheck
+yum install -y cortx-s3iamcli --nogpgcheck
+yum install -y gcc
+yum install -y python3-devel
+```
+# Install py modules on all nodes
+```
+pip3 install aiohttp==3.6.1
+pip3 install elasticsearch-dsl==6.4.0
+pip3 install python-consul==1.1.0
+pip3 install schematics==2.1.0
+pip3 install toml==0.10.0
+pip3 install cryptography==3.2
+pip3 install PyYAML==5.1.2
+pip3 install configparser==4.0.2
+pip3 install networkx==2.4
+pip3 install numpy==1.19.5
+pip3 install matplotlib==3.1.3
+pip3 install argparse==1.4.0
+pip3 install confluent-kafka==1.5.0
+pip3 install python-crontab==2.5.1
+pip3 install elasticsearch==6.8.1
+pip3 install paramiko==2.7.1
+pip3 install pyldap
+```      
 # Networking
 ```
 #Use only one Network interface
@@ -141,48 +183,7 @@ Test Networking results:
  2.2 fio write-mpath.fio
      refer fio workloadd configuration provided at the end of this document
  2.3 fio read-mpath.fio
-```
-# Add repo on all node
-```
-REPO_URL=http://cortx-storage.colo.seagate.com/releases/cortx/github/integration-custom-ci/release/centos-7.8.2003/custom-build-636
-yum-config-manager --add-repo=$REPO_URL/cortx_iso/
-yum-config-manager --add-repo=$REPO_URL/3rd_party/
-yum-config-manager --add-repo=$REPO_URL/3rd_party/lustre/custom/tcp/
-```
-# Install RPM on all node
-```
-yum install -y consul --nogpgcheck
-yum install -y cortx-motr --nogpgcheck
-yum install -y cortx-hare --nogpgcheck
-yum install -y cortx-py-utils --nogpgcheck
-yum install -y rabbitmq-server
-yum install -y haproxy --nogpgcheck
-yum install -y openldap-servers openldap-clients
-yum install -y cortx-s3server --nogpgcheck
-yum install -y cortx-s3iamcli --nogpgcheck
-yum install -y gcc
-yum install -y python3-devel
-```
-# Install py modules on all nodes
-```
-pip3 install aiohttp==3.6.1
-pip3 install elasticsearch-dsl==6.4.0
-pip3 install python-consul==1.1.0
-pip3 install schematics==2.1.0
-pip3 install toml==0.10.0
-pip3 install cryptography==3.2
-pip3 install PyYAML==5.1.2
-pip3 install configparser==4.0.2
-pip3 install networkx==2.4
-pip3 install numpy==1.19.5
-pip3 install matplotlib==3.1.3
-pip3 install argparse==1.4.0
-pip3 install confluent-kafka==1.5.0
-pip3 install python-crontab==2.5.1
-pip3 install elasticsearch==6.8.1
-pip3 install paramiko==2.7.1
-pip3 install pyldap
-```       
+``` 
 # Create confstore json on node (primary node only)
 ```
 rm -f /root/provisioner_cluster.json
@@ -281,9 +282,9 @@ conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>storage>data_d
 #EDIT HERE
 
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>public_interfaces[0]=enp175s0f0"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>public_interfaces[1]=enp216s0f0"
+#conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>public_interfaces[1]=enp216s0f0"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>private_interfaces[0]=enp175s0f1"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>private_interfaces[1]=enp216s0f1"
+#conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>private_interfaces[1]=enp216s0f1"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>interface_type=o2ib"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>transport_type=lnet"
 
@@ -294,8 +295,8 @@ echo $PBIP
 PRIP=`ssh -o "StrictHostKeyChecking=no" $VM2_FQDN ip addr show enp175s0f1|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
 echo $PRIP
 
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>public_ip=\$PBIP"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>private_ip=\$PRIP"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>public_ip=$PBIP"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>private_ip=$PRIP"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>netmask=255.255.255.0"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>gateway=255.255.255.0"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-2>network>data>roaming_ip=127.0.0.1"
@@ -328,9 +329,9 @@ conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>storage>data_d
 #EDIT HERE
 
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>public_interfaces[0]=enp175s0f0"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>public_interfaces[1]=enp216s0f0"
+#conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>public_interfaces[1]=enp216s0f0"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>private_interfaces[0]=enp175s0f1"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>private_interfaces[1]=enp216s0f1"
+#conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>private_interfaces[1]=enp216s0f1"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>interface_type=o2ib"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>network>data>transport_type=lnet"
 
@@ -457,6 +458,32 @@ go get github.com/igneous-systems/s3bench
 acc_id=$(cat ~/.aws/credentials | grep aws_access_key_id | cut -d= -f2)
 acc_key=$(cat ~/.aws/credentials | grep aws_secret_access_key | cut -d= -f2)
 /root/go/bin/s3bench -accessKey $acc_id -accessSecret $acc_key -bucket test -endpoint http://s3.seagate.com -numClients 10 -numSamples 10 -objectNamePrefix=s3workload -objectSize 1024 -verbose
+```
+# Multipath file
+```
+defaults {
+      polling_interval 10
+      max_fds 8192
+      user_friendly_names yes
+      find_multipaths yes
+}
+
+devices {
+      device {
+              vendor "SEAGATE"
+              product "*"
+              path_grouping_policy group_by_prio
+              uid_attribute "ID_SERIAL"
+              prio alua
+              path_selector "service-time 0"
+              path_checker tur
+              hardware_handler "1 alua"
+              failback immediate
+              rr_weight uniform
+              rr_min_io_rq 1
+              no_path_retry 18
+      }
+}
 ```
 # FIO: file
 ```
