@@ -75,18 +75,30 @@ Pool 2:
 /dev/vg_srvnode-1_md2/lv_main_swap2
 /dev/vg_srvnode-1_md2/lv_raw_md2
 
-#Node 2 Pool 1:
-/dev/vg_srvnode-2_md1/lv_main_swap1
-/dev/vg_srvnode-2_md1/lv_raw_md1
-Pool 2:
-/dev/vg_srvnode-2_md2/lv_main_swap2
-/dev/vg_srvnode-2_md2/lv_raw_md2
-#Node 3 Pool 1:
-/dev/vg_srvnode-3_md1/lv_main_swap1
-/dev/vg_srvnode-3_md1/lv_raw_md1
-Pool 2:
-/dev/vg_srvnode-3_md2/lv_main_swap2
-/dev/vg_srvnode-3_md2/lv_raw_md2
+#COMMANDs to create LVMs
+swapoff -a
+vgremove -f vg_srvnode-2_md1
+vgremove -f vg_srvnode-2_md2
+vgcreate md_motr1 /dev/mapper/mpathe
+vgcreate md_motr2 /dev/mapper/mpatho
+lvcreate -n lv_md1_swap  md_motr1 -l 51%VG
+lvcreate -n lv_md1_var_motr  md_motr1 -L 1T
+lvcreate -n lv_md1_raw  md_motr1 -l 100%FREE
+lvs
+lvcreate -n lv_md2_swap  md_motr2 -l 51%VG
+lvcreate -n lv_md2_var_motr  md_motr2 -L 1T
+lvcreate -n lv_md2_raw  md_motr2 -l 100%FREE
+lvs
+mdadm --create /dev/md/motr --level=1 --raid-devices=2 /dev/md_motr1/lv_md1_var_motr /dev/md_motr2/lv_md2_var_motr
+mkfs.ext4 /dev/md/motr
+mount /dev/md/motr /var/motr/
+mkswap /dev/mapper/md_motr1-lv_md1_swap
+mkswap /dev/mapper/md_motr2-lv_md2_swap
+swapon /dev/md_motr2/lv_md2_swap
+swapon /dev/md_motr1/lv_md1_swap
+lvs
+swapon -swapon
+lsblk
 
 NOTE: Please check the lvm requirement with Dev.
 ```
@@ -396,32 +408,6 @@ cat /etc/hosts
 ```
 /opt/seagate/cortx/hare/bin/hare_setup post_install --config 'json:///root/provisioner_cluster.json'
 /opt/seagate/cortx/hare/bin/hare_setup config --config json:///root/provisioner_cluster.json --file '/var/lib/hare/cluster.yaml'
-```
-# Fix metadata hardcode device name in /var/lib/hare/cluster.yaml for primary node only
-```
-conf yaml:///var/lib/hare/cluster.yaml get "nodes[0]>m0_servers[0]>io_disks>meta_data"
-conf yaml:///var/lib/hare/cluster.yaml set "nodes[0]>m0_servers[0]>io_disks>meta_data=/dev/md_motr1/lv_md1_raw"
-conf yaml:///var/lib/hare/cluster.yaml get "nodes[0]>m0_servers[0]>io_disks>meta_data"
-
-conf yaml:///var/lib/hare/cluster.yaml get "nodes[0]>m0_servers[1]>io_disks>meta_data"
-conf yaml:///var/lib/hare/cluster.yaml set "nodes[0]>m0_servers[1]>io_disks>meta_data=/dev/md_motr2/lv_md2_raw"
-conf yaml:///var/lib/hare/cluster.yaml get "nodes[0]>m0_servers[1]>io_disks>meta_data"
-
-conf yaml:///var/lib/hare/cluster.yaml get "nodes[1]>m0_servers[0]>io_disks>meta_data"
-conf yaml:///var/lib/hare/cluster.yaml set "nodes[1]>m0_servers[0]>io_disks>meta_data=/dev/md_motr1/lv_md1_raw"
-conf yaml:///var/lib/hare/cluster.yaml get "nodes[1]>m0_servers[0]>io_disks>meta_data"
-
-conf yaml:///var/lib/hare/cluster.yaml get "nodes[1]>m0_servers[1]>io_disks>meta_data"
-conf yaml:///var/lib/hare/cluster.yaml set "nodes[1]>m0_servers[1]>io_disks>meta_data=/dev/md_motr2/lv_md2_raw"
-conf yaml:///var/lib/hare/cluster.yaml get "nodes[1]>m0_servers[1]>io_disks>meta_data"
-
-conf yaml:///var/lib/hare/cluster.yaml get "nodes[2]>m0_servers[0]>io_disks>meta_data"
-conf yaml:///var/lib/hare/cluster.yaml set "nodes[2]>m0_servers[0]>io_disks>meta_data=/dev/md_motr1/lv_md1_raw"
-conf yaml:///var/lib/hare/cluster.yaml get "nodes[2]>m0_servers[0]>io_disks>meta_data"
-
-conf yaml:///var/lib/hare/cluster.yaml get "nodes[2]>m0_servers[1]>io_disks>meta_data"
-conf yaml:///var/lib/hare/cluster.yaml set "nodes[2]>m0_servers[1]>io_disks>meta_data=/dev/md_motr2/lv_md2_raw"
-conf yaml:///var/lib/hare/cluster.yaml get "nodes[2]>m0_servers[1]>io_disks>meta_data"
 ```
 # Bootstrap cluster
 ```
