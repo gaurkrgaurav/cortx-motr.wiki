@@ -105,7 +105,7 @@ NOTE: Please check the lvm requirement with Dev.
 
 # Add repo on all node
 ```
-REPO_URL=http://cortx-storage.colo.seagate.com/releases/cortx/github/integration-custom-ci/centos-7.8.2003/custom-build-784
+REPO_URL=http://cortx-storage.colo.seagate.com/releases/cortx/github/main/centos-7.8.2003/983/prod/
 yum-config-manager --add-repo=$REPO_URL/cortx_iso/
 yum-config-manager --add-repo=$REPO_URL/3rd_party/
 yum-config-manager --add-repo=$REPO_URL/3rd_party/lustre/custom/tcp/
